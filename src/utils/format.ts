@@ -12,6 +12,12 @@ export function formatTime(isoString: string): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+export function formatDateTime(isoString: string): string {
+  const date = new Date(isoString);
+  const pad = (n: number) => n.toString().padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
 export function maskValue(value: string, visible: number = 4): string {
   if (value.length <= visible) return '****';
   return value.slice(0, visible) + '****';

@@ -2,6 +2,8 @@ import { configRepository } from '../repositories/ConfigRepository.js';
 import { encryptionService } from './EncryptionService.js';
 import { notifyService } from './NotifyService.js';
 import { logService } from './LogService.js';
+import { syncEngine } from './SyncEngine.js';
+import { syncRuleRepository } from '../repositories/SyncRuleRepository.js';
 import crypto from 'crypto';
 import type { Project, ConfigItem, PullResponse } from '../../shared/types.js';
 
@@ -65,6 +67,7 @@ export class ConfigService {
     if (result) {
       notifyService.notifyChange(projectId, envName, [key]);
       await logService.addLog('change', '', 'admin', projectId, envName, `新增配置项: ${key}`);
+      this.triggerAutoSync(projectId, envName);
     }
     return result;
   }
@@ -80,6 +83,7 @@ export class ConfigService {
     if (result) {
       notifyService.notifyChange(projectId, envName, [key]);
       await logService.addLog('change', '', 'admin', projectId, envName, `更新配置项: ${key}`);
+      this.triggerAutoSync(projectId, envName);
     }
     return result;
   }
@@ -89,6 +93,7 @@ export class ConfigService {
     if (result) {
       notifyService.notifyChange(projectId, envName, [key]);
       await logService.addLog('change', '', 'admin', projectId, envName, `删除配置项: ${key}`);
+      this.triggerAutoSync(projectId, envName);
     }
     return result;
   }
@@ -161,6 +166,32 @@ export class ConfigService {
       await logService.addLog('decrypt', '', 'admin', projectId, envName, `解密配置项: ${key}`);
     }
     return updated;
+  }
+
+  private triggerAutoSync(projectId: string, envName: string): void {
+    setImmediate(async () => {
+      try {
+        const autoSyncRules = await syncRuleRepository.getEnabledAutoSyncRules();
+        const matchingRules = autoSyncRules.filter((rule) => {
+          if (rule.projectId !== projectId) return false;
+          if (rule.sourceEnv === envName) return true;
+          if (rule.direction === 'two-way' && rule.targetEnv === envName) return true;
+          return false;
+        });
+
+        for (const rule of matchingRules) {
+          try {
+            await syncEngine.triggerSync(rule.id, 'auto');
+          } catch (err) {
+            if (!(err instanceof Error && err.message.includes('正在执行中'))) {
+              console.error(`[AutoSync] 触发同步规则 ${rule.id} 失败:`, err);
+            }
+          }
+        }
+      } catch (err) {
+        console.error('[AutoSync] 检查自动同步规则失败:', err);
+      }
+    });
   }
 }
 

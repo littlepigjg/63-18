@@ -11,6 +11,8 @@ import encryptionRoutes from './routes/encryption.js'
 import logRoutes from './routes/logs.js'
 import clientRoutes from './routes/clients.js'
 import eventRoutes from './routes/events.js'
+import syncRuleRoutes from './routes/sync-rules.js'
+import syncTaskRoutes from './routes/sync-tasks.js'
 
 dotenv.config()
 
@@ -27,6 +29,8 @@ app.use('/api/encryption', encryptionRoutes)
 app.use('/api/logs', logRoutes)
 app.use('/api/clients', clientRoutes)
 app.use('/api/events', eventRoutes)
+app.use('/api/sync/rules', syncRuleRoutes)
+app.use('/api/sync/tasks', syncTaskRoutes)
 
 app.use(
   '/api/health',

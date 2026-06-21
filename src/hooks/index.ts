@@ -8,3 +8,5 @@ export { useClients } from './useClients';
 export { useEncryption } from './useEncryption';
 export { useDocumentVisibility } from './useDocumentVisibility';
 export { sseManager } from './sseManager';
+export { useSyncRules } from './useSyncRules';
+export { useSyncTasks } from './useSyncTasks';
